@@ -1,3 +1,8 @@
 <resources>
-    <string name="app_name">TechReport-Mobile</string>
+    <string name="app_name">Tech Report</string>
+    <string name="employee_number">Номер на служител</string>
+    <string name="password">Парола</string>
+    <string name="hide">Скрий</string>
+    <string name="show">Покажи</string>
+    <string name="login">Вход</string>
 </resources>

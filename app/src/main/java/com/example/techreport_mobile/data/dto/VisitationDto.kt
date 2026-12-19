@@ -7,8 +7,8 @@ import kotlinx.serialization.Serializable
 data class VisitationDto(
     val id: Int,
     val description: String? = null,
-    val place: PlaceDto?,
-    val condition: ConditionDto?,
+    val place: PlaceDto? = null,
+    val condition: ConditionDto? = null,
     @SerialName("created_at")
     val createdAt: String
 )

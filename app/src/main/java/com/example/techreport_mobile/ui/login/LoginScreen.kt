@@ -35,6 +35,7 @@ import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.techreport_mobile.R
+import com.example.techreport_mobile.ui.common.asString
 
 @Composable
 fun LoginScreen(
@@ -55,7 +56,7 @@ fun LoginScreen(
         onEmployeeNumberChange = viewModel::onEmployeeNumberChange,
         onPasswordChange = viewModel::onPasswordChange,
         onTogglePasswordVisibility = viewModel::onTogglePasswordVisibility,
-        onLoginClick = viewModel::onLoginClick
+        onLoginClick = viewModel::onLoginClick,
     )
 }
 
@@ -65,7 +66,7 @@ fun LoginContent(
     onEmployeeNumberChange: (String) -> Unit,
     onPasswordChange: (String) -> Unit,
     onTogglePasswordVisibility: () -> Unit,
-    onLoginClick: () -> Unit
+    onLoginClick: () -> Unit,
 ) {
     Column(
         modifier = Modifier.fillMaxSize()
@@ -125,7 +126,7 @@ fun LoginContent(
 
         if(uiState.error != null){
             Text(
-                text = uiState.error,
+                text = uiState.error.asString(),
                 color = MaterialTheme.colorScheme.error,
             )
         }

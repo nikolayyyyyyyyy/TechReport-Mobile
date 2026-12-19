@@ -4,5 +4,6 @@ import kotlinx.serialization.Serializable
 
 @Serializable
 data class VisitationListResponseDto(
-    val data: List<VisitationDto>
+    val data: List<VisitationDto>,
+    val meta: PaginatorMetaDto
 )

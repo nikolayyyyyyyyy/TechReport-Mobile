@@ -5,4 +5,6 @@
     <string name="hide">Скрий</string>
     <string name="show">Покажи</string>
     <string name="login">Вход</string>
+    <string name="error_no_connection">Няма връзка със сървъра.</string>
+    <string name="error_unexpected">Възникна неочаквана грешка.</string>
 </resources>

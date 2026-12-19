@@ -1,4 +1,4 @@
-package com.example.techreport_mobile.data.repository
+package com.example.techreport_mobile.data.repository.auth
 
 import android.util.Log
 import com.example.techreport_mobile.data.api.AuthApi

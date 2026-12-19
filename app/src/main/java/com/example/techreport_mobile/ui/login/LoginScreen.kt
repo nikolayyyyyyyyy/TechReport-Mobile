@@ -1,4 +1,4 @@
-package com.example.techreport_mobile.ui
+package com.example.techreport_mobile.ui.login
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -16,6 +16,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -34,15 +35,25 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.techreport_mobile.R
 
 @Composable
-fun LoginScreen(viewModel: LoginViewModel = hiltViewModel()){
+fun LoginScreen(
+    onLoginSuccess: () -> Unit,
+    viewModel: LoginViewModel = hiltViewModel()
+){
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    LaunchedEffect(Unit) {
+        viewModel.events.collect {
+            event -> when(event){
+                LoginEvent.Success -> onLoginSuccess()
+            }
+        }
+    }
 
     LoginContent(
         uiState = uiState,
         onEmployeeNumberChange = viewModel::onEmployeeNumberChange,
         onPasswordChange = viewModel::onPasswordChange,
         onTogglePasswordVisibility = viewModel::onTogglePasswordVisibility,
-        onLoginClick = viewModel::onLoginClick,
+        onLoginClick = viewModel::onLoginClick
     )
 }
 

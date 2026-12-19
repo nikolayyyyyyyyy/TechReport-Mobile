@@ -1,4 +1,4 @@
-package com.example.techreport_mobile.data.repository
+package com.example.techreport_mobile.data.repository.auth
 
 sealed interface LoginResult{
     data object Success: LoginResult

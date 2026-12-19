@@ -11,7 +11,7 @@ import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import com.example.techreport_mobile.ui.LoginScreen
+import com.example.techreport_mobile.ui.navigation.AppNavHost
 import dagger.hilt.android.AndroidEntryPoint
 
 @AndroidEntryPoint
@@ -27,7 +27,7 @@ class MainActivity : ComponentActivity() {
                     .padding(10.dp),
                 contentAlignment = Alignment.Center
             ) {
-                LoginScreen()
+                AppNavHost()
             }
         }
     }

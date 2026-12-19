@@ -1,6 +1,7 @@
 package com.example.techreport_mobile.di
 
 import com.example.techreport_mobile.data.api.AuthApi
+import com.example.techreport_mobile.data.api.VisitationApi
 import com.example.techreport_mobile.data.local.TokenManager
 import dagger.Module
 import dagger.Provides
@@ -60,7 +61,13 @@ object NetworkModule {
 
     @Provides
     @Singleton
-    fun providesAuthApi(retrofit: Retrofit, json: Json): AuthApi{
+    fun providesAuthApi(retrofit: Retrofit): AuthApi{
         return retrofit.create(AuthApi::class.java)
+    }
+
+    @Provides
+    @Singleton
+    fun providesVisitationApi(retrofit: Retrofit): VisitationApi{
+        return retrofit.create(VisitationApi::class.java)
     }
 }

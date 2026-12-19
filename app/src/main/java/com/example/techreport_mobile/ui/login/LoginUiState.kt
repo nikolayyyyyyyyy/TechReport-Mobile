@@ -1,4 +1,4 @@
-package com.example.techreport_mobile.ui
+package com.example.techreport_mobile.ui.login
 
 data class LoginUiState(
     val employeeNumber: String = "",

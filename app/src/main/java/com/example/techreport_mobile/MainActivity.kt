@@ -20,15 +20,7 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .safeDrawingPadding()
-                    .padding(10.dp),
-                contentAlignment = Alignment.Center
-            ) {
-                AppNavHost()
-            }
+            AppNavHost()
         }
     }
 }

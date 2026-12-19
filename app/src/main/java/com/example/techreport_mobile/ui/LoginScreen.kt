@@ -34,7 +34,7 @@ import com.example.techreport_mobile.R
 import androidx.lifecycle.viewmodel.compose.viewModel
 
 @Composable
-fun LoginScreen(viewModel: LoginViewModel = viewModel()){
+fun LoginScreen(viewModel: LoginViewModel = viewModel(factory = LoginViewModel.Factory)){
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
     LoginContent(
@@ -80,7 +80,11 @@ fun LoginContent(
             label = {Text(stringResource(R.string.employee_number))},
             enabled = !uiState.isLoading,
             singleLine = true,
-            modifier = Modifier.fillMaxWidth()
+            modifier = Modifier.fillMaxWidth(),
+            isError = uiState.employeeNumberError != null,
+            supportingText = uiState.employeeNumberError?.let { error ->
+                { Text(error) }
+            }
         )
 
         OutlinedTextField(
@@ -96,6 +100,10 @@ fun LoginContent(
                 TextButton(onClick = onTogglePasswordVisibility) {
                     Text(if(uiState.isPasswordVisible) stringResource(R.string.hide) else stringResource(R.string.show))
                 }
+            },
+            isError = uiState.passwordError != null,
+            supportingText = uiState.passwordError?.let { error ->
+                { Text(error) }
             }
         )
 
@@ -126,9 +134,14 @@ fun LoginContent(
 
 @Preview(showBackground = true)
 @Composable
-private fun LoginContentErrorPreview() {
+private fun LoginContentValidationPreview() {
     LoginContent(
-        uiState = LoginUiState(employeeNumber = "1234", error = "Грешен номер или парола."),
+        uiState = LoginUiState(
+            employeeNumber = "123",
+            password = "abc",
+            employeeNumberError = "Номерът трябва да е 10 символа.",
+            passwordError = "Паролата трябва да е поне 8 символа."
+        ),
         onEmployeeNumberChange = {},
         onPasswordChange = {},
         onTogglePasswordVisibility = {},

@@ -1,6 +1,7 @@
 package com.example.techreport_mobile.di
 
 import com.example.techreport_mobile.data.api.AuthApi
+import com.example.techreport_mobile.data.local.TokenManager
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -25,12 +26,23 @@ object NetworkModule {
 
     @Provides
     @Singleton
-    fun provideOkHttpClient(): OkHttpClient{
+    fun provideOkHttpClient(tokenManager: TokenManager): OkHttpClient{
         return OkHttpClient.Builder()
             .addInterceptor { chain ->
                 val request = chain.request().newBuilder()
                     .header("Accept", "application/json")
                     .build()
+                chain.proceed(request)
+            }
+            .addInterceptor { chain ->
+                val token = tokenManager.getToken()
+                val request = if(token != null) {
+                    chain.request().newBuilder()
+                        .header("Authorization", "Bearer ${token}")
+                        .build()
+                } else {
+                    chain.request()
+                }
                 chain.proceed(request)
             }
             .build()

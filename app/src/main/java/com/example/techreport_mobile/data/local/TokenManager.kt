@@ -5,6 +5,7 @@ import javax.inject.Singleton
 
 @Singleton
 class TokenManager @Inject constructor(){
+    @Volatile
     private var token: String? = null
 
     fun getToken(): String?{

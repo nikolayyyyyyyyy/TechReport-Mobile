@@ -29,12 +29,12 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.techreport_mobile.R
-import androidx.lifecycle.viewmodel.compose.viewModel
 
 @Composable
-fun LoginScreen(viewModel: LoginViewModel = viewModel(factory = LoginViewModel.Factory)){
+fun LoginScreen(viewModel: LoginViewModel = hiltViewModel()){
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
     LoginContent(

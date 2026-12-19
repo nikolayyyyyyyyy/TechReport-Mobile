@@ -8,9 +8,10 @@ import com.example.techreport_mobile.data.dto.login.LoginRequestDto
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.Json
 import java.io.IOException
+import javax.inject.Inject
 
 
-class AuthRepositoryImpl(
+class AuthRepositoryImpl @Inject constructor(
     private val api: AuthApi,
     private val json: Json,
     private val tokenManager: TokenManager
@@ -19,6 +20,8 @@ class AuthRepositoryImpl(
         employeeNumber: String,
         password: String
     ): LoginResult {
+        val unexpectedError = "Възникна неочаквана грешка"
+
         return try {
             val response = api.login(LoginRequestDto(
                 employeeNumber = employeeNumber,
@@ -26,8 +29,16 @@ class AuthRepositoryImpl(
             ))
 
             if (response.isSuccessful) {
-                tokenManager.setToken(response.body()?.token)
-                LoginResult.Success
+                val token = response.body()?.token
+
+                if(!token.isNullOrBlank()){
+                    tokenManager.setToken(token)
+                    LoginResult.Success
+                } else {
+                    LoginResult.Error(
+                        error = "Няма токен"
+                    )
+                }
             } else {
                 val errorDto = response
                     .errorBody()?.string()?.let { text ->
@@ -44,20 +55,19 @@ class AuthRepositoryImpl(
                     )
                 } else {
                     LoginResult.Error(
-                        error = errorDto?.message
+                        error = errorDto?.message ?: unexpectedError
                     )
                 }
-
             }
         } catch (e: IOException){
-            Log.e("AuthRepository", "Няма връзка със сървъра.", e)
+            Log.e("AuthRepository", unexpectedError, e)
             LoginResult.Error(
                 error = "Неочаквана грешка"
             )
         } catch (e: SerializationException){
-            Log.e("AuthRepository", "Неправилен формат на данните.", e)
+            Log.e("AuthRepository", unexpectedError, e)
             LoginResult.Error(
-                error = "Неочаквана грешка"
+                error = unexpectedError
             )
         }
     }

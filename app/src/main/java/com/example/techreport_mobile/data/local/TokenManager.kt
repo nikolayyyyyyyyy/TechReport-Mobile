@@ -1,16 +1,17 @@
 package com.example.techreport_mobile.data.local
 
-class TokenManager{
+import javax.inject.Inject
+import javax.inject.Singleton
+
+@Singleton
+class TokenManager @Inject constructor(){
     private var token: String? = null
 
     fun getToken(): String?{
         return token
     }
 
-    fun setToken(value: String?){
-        if(value == null){
-            return
-        }
+    fun setToken(value: String){
         token = value
     }
 

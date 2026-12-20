@@ -2,7 +2,7 @@ package com.example.techreport_mobile.data.repository.auth
 
 import android.util.Log
 import com.example.techreport_mobile.data.api.AuthApi
-import com.example.techreport_mobile.data.dto.login.LoginRequestDto
+import com.example.techreport_mobile.data.dto.LoginRequestDto
 import com.example.techreport_mobile.data.utils.TokenManager
 import com.example.techreport_mobile.data.model.AppError
 import com.example.techreport_mobile.data.utils.parseError

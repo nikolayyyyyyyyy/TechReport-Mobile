@@ -20,4 +20,11 @@
     <string name="back">Назад</string>
     <string name="condition_label">Констатация</string>
     <string name="condition_placeholder">Избери констатация</string>
+    <string name="city_label">Град</string>
+    <string name="place_label">Обект</string>
+    <string name="description_label">Забележка</string>
+    <string name="save">Запази</string>
+    <string name="location_searching">Търсене на местоположение…</string>
+    <string name="location_found">Местоположение: %1$.5f, %2$.5f</string>
+    <string name="location_none">Без местоположение</string>
 </resources>

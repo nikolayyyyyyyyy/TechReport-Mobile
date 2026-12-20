@@ -1,6 +1,8 @@
 package com.example.techreport_mobile.ui.navigation
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
@@ -26,8 +28,14 @@ fun AppNavHost(){
             )
         }
 
-        composable<VisitationsRoute>{
+        composable<VisitationsRoute>{ backStackEntry ->
+            val visitationCreated by backStackEntry.savedStateHandle
+                .getStateFlow(VISITATION_CREATED, false)
+                .collectAsStateWithLifecycle()
+
             VisitationsScreen(
+                visitationCreated = visitationCreated,
+                onVisitationCreatedHandled = { backStackEntry.savedStateHandle[VISITATION_CREATED] = false },
                 onAddVisitationClick = {
                     navController.navigate(CreateVisitationRoute)
                 },
@@ -41,8 +49,15 @@ fun AppNavHost(){
 
         composable<CreateVisitationRoute>{
             CreateVisitationScreen(
-                onBack = { navController.popBackStack() }
+                onBack = { navController.popBackStack() },
+                onSaved = {
+                    // Tell the list to refresh, then go back to it.
+                    navController.previousBackStackEntry?.savedStateHandle?.set(VISITATION_CREATED, true)
+                    navController.popBackStack()
+                }
             )
         }
     }
 }
+
+private const val VISITATION_CREATED = "visitation_created"

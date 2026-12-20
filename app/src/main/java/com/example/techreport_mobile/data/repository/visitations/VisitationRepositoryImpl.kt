@@ -5,6 +5,9 @@ import androidx.paging.Pager
 import androidx.paging.PagingConfig
 import androidx.paging.PagingData
 import com.example.techreport_mobile.data.api.VisitationApi
+import com.example.techreport_mobile.data.dto.StoreVisitationRequestDto
+import com.example.techreport_mobile.data.utils.ApiResult
+import com.example.techreport_mobile.data.utils.safeApiCall
 import com.example.techreport_mobile.data.utils.toVisitation
 import com.example.techreport_mobile.data.model.AppError
 import com.example.techreport_mobile.data.model.Visitation
@@ -68,6 +71,9 @@ class VisitationRepositoryImpl @Inject constructor(
         ),
         pagingSourceFactory = { VisitationPagingSource(loadPage = ::getVisitationsPage) }
     ).flow
+
+    override suspend fun createVisitation(request: StoreVisitationRequestDto): ApiResult<Unit> =
+        safeApiCall(json, TAG, { visitationApi.createVisitation(request) }) { }
 
     private companion object {
         const val TAG = "VisitationRepository"

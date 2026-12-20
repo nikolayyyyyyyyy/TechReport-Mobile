@@ -40,9 +40,19 @@ import com.example.techreport_mobile.ui.common.toAppError
 fun VisitationsScreen(
     onLoggedOut: () -> Unit,
     onAddVisitationClick: () -> Unit,
+    visitationCreated: Boolean = false,
+    onVisitationCreatedHandled: () -> Unit = {},
     viewModel: VisitationsViewModel = hiltViewModel()
 ) {
     val visitations = viewModel.visitations.collectAsLazyPagingItems()
+
+    // Back from "Ново посещение" after saving: reload, the new one is on top.
+    LaunchedEffect(visitationCreated) {
+        if (visitationCreated) {
+            visitations.refresh()
+            onVisitationCreatedHandled()
+        }
+    }
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
     val currentOnLoggedOut by rememberUpdatedState(onLoggedOut)

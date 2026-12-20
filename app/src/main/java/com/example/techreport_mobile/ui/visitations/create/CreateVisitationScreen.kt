@@ -1,81 +1,80 @@
 package com.example.techreport_mobile.ui.visitations.create
 
+import android.Manifest
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExposedDropdownMenuAnchorType
 import androidx.compose.material3.ExposedDropdownMenuBox
 import androidx.compose.material3.ExposedDropdownMenuDefaults
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.RadioButton
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.techreport_mobile.R
-import com.example.techreport_mobile.data.model.AppError
-import com.example.techreport_mobile.data.model.Condition
-import com.example.techreport_mobile.ui.common.ErrorWithRetry
 import com.example.techreport_mobile.ui.common.asString
 
 @Composable
 fun CreateVisitationScreen(
     onBack: () -> Unit,
+    onSaved: () -> Unit,
     viewModel: CreateVisitationViewModel = hiltViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
-    CreateVisitationContent(
-        uiState = uiState,
-        onBack = onBack,
-        onConditionSelected = viewModel::onConditionSelected,
-        onRetryConditions = viewModel::loadConditions
-    )
-}
+    LaunchedEffect(Unit) {
+        viewModel.saved.collect { onSaved() }
+    }
 
-@Composable
-fun CreateVisitationContent(
-    uiState: CreateVisitationUiState,
-    onBack: () -> Unit,
-    onConditionSelected: (Int) -> Unit,
-    onRetryConditions: () -> Unit
-) {
+    // Ask for location when the screen opens. Without permission we just save without GPS.
+    val permissionLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.RequestMultiplePermissions()
+    ) { result -> viewModel.onLocationPermissionResult(result.values.any { it }) }
+
+    LaunchedEffect(Unit) {
+        permissionLauncher.launch(
+            arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION)
+        )
+    }
+
     Column(
         modifier = Modifier
             .fillMaxSize()
             .safeDrawingPadding()
+            .verticalScroll(rememberScrollState())
             .padding(10.dp),
-        verticalArrangement = Arrangement.spacedBy(10.dp)
+        verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        // Header: back + title
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            TextButton(onClick = onBack) {
-                Text(stringResource(R.string.back))
-            }
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            TextButton(onClick = onBack) { Text(stringResource(R.string.back)) }
             Text(
                 text = stringResource(R.string.create_visitation_title),
                 fontSize = 24.sp,
@@ -84,142 +83,106 @@ fun CreateVisitationContent(
             )
         }
 
-        ConditionsSection(
-            uiState = uiState,
-            onConditionSelected = onConditionSelected,
-            onRetry = onRetryConditions
+        Select(
+            label = stringResource(R.string.city_label),
+            options = uiState.cities.map { it.id to it.name },
+            selectedId = uiState.cityId,
+            onSelect = viewModel::onCitySelected
         )
-    }
-}
 
-@Composable
-private fun ConditionsSection(
-    uiState: CreateVisitationUiState,
-    onConditionSelected: (Int) -> Unit,
-    onRetry: () -> Unit
-) {
-    when {
-        uiState.isLoadingConditions -> {
-            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                SectionTitle()
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(16.dp),
-                    contentAlignment = Alignment.Center
-                ) {
-                    CircularProgressIndicator()
-                }
+        Select(
+            label = stringResource(R.string.place_label),
+            options = uiState.places.map { it.id to "${it.name}, ${it.street} ${it.number}" },
+            selectedId = uiState.placeId,
+            onSelect = viewModel::onPlaceSelected,
+            enabled = uiState.cityId != null
+        )
+
+        Select(
+            label = stringResource(R.string.condition_label),
+            options = uiState.conditions.map { it.id to it.conditionType },
+            selectedId = uiState.conditionId,
+            onSelect = viewModel::onConditionSelected
+        )
+
+        OutlinedTextField(
+            value = uiState.description,
+            onValueChange = viewModel::onDescriptionChange,
+            label = { Text(stringResource(R.string.description_label)) },
+            minLines = 3,
+            modifier = Modifier.fillMaxWidth()
+        )
+
+        Text(
+            text = when {
+                uiState.isLocating -> stringResource(R.string.location_searching)
+                uiState.latitude != null && uiState.longitude != null ->
+                    stringResource(R.string.location_found, uiState.latitude!!, uiState.longitude!!)
+                else -> stringResource(R.string.location_none)
+            },
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+
+        uiState.error?.let { error ->
+            Text(text = error.asString(), color = MaterialTheme.colorScheme.error)
+            // "Try again" only when the options did not load (not for save errors).
+            if (uiState.cities.isEmpty() || uiState.conditions.isEmpty()) {
+                OutlinedButton(onClick = viewModel::loadOptions) { Text(stringResource(R.string.retry)) }
             }
         }
 
-        uiState.conditionsError != null -> {
-            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                SectionTitle()
-                ErrorWithRetry(
-                    message = uiState.conditionsError.asString(),
-                    onRetry = onRetry,
-                    modifier = Modifier.fillMaxWidth()
-                )
+        Button(
+            onClick = viewModel::onSaveClick,
+            enabled = uiState.canSave,
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            if (uiState.isSaving) {
+                CircularProgressIndicator(modifier = Modifier.size(20.dp), strokeWidth = 2.dp)
+            } else {
+                Text(stringResource(R.string.save))
             }
         }
-
-        // The field's label already says "Констатация", no separate title needed.
-        else -> ConditionsDropdown(
-            conditions = uiState.conditions,
-            selectedConditionId = uiState.selectedConditionId,
-            onConditionSelected = onConditionSelected
-        )
     }
 }
 
-@Composable
-private fun SectionTitle() {
-    Text(
-        text = stringResource(R.string.condition_label),
-        style = MaterialTheme.typography.titleMedium
-    )
-}
-
+/** Material 3 "select": a read-only field that opens a menu. Options are (id, text). */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun ConditionsDropdown(
-    conditions: List<Condition>,
-    selectedConditionId: Int?,
-    onConditionSelected: (Int) -> Unit
+private fun Select(
+    label: String,
+    options: List<Pair<Int, String>>,
+    selectedId: Int?,
+    onSelect: (Int) -> Unit,
+    enabled: Boolean = true
 ) {
-    // Open / closed is purely visual state, so it lives here and not in the ViewModel.
     var expanded by remember { mutableStateOf(false) }
-    val selected = conditions.find { it.id == selectedConditionId }
 
     ExposedDropdownMenuBox(
         expanded = expanded,
-        onExpandedChange = { expanded = it }
+        onExpandedChange = { if (enabled) expanded = it }
     ) {
         OutlinedTextField(
-            value = selected?.conditionType ?: "",
+            value = options.find { it.first == selectedId }?.second ?: "",
             onValueChange = {},
             readOnly = true,
-            singleLine = true,
-            label = { Text(stringResource(R.string.condition_label)) },
-            placeholder = { Text(stringResource(R.string.condition_placeholder)) },
+            enabled = enabled,
+            label = { Text(label) },
             trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded) },
             modifier = Modifier
-                // Tells the menu to open under this field.
                 .menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable)
                 .fillMaxWidth()
         )
-
-        ExposedDropdownMenu(
-            expanded = expanded,
-            onDismissRequest = { expanded = false }
-        ) {
-            conditions.forEach { condition ->
+        ExposedDropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+            options.forEach { (id, text) ->
                 DropdownMenuItem(
-                    text = { Text(condition.conditionType) },
-                    leadingIcon = {
-                        // onClick = null: the whole menu item handles the click.
-                        RadioButton(
-                            selected = condition.id == selectedConditionId,
-                            onClick = null
-                        )
-                    },
+                    text = { Text(text) },
                     onClick = {
-                        onConditionSelected(condition.id)
+                        onSelect(id)
                         expanded = false
-                    },
-                    contentPadding = ExposedDropdownMenuDefaults.ItemContentPadding
+                    }
                 )
             }
         }
     }
-}
-
-// ---------- Previews ----------
-
-private val previewConditions = listOf(
-    Condition(id = 1, conditionType = "Всичко е наред"),
-    Condition(id = 2, conditionType = "Има проблем"),
-    Condition(id = 3, conditionType = "Трябва поддръжка")
-)
-
-@Preview(showBackground = true)
-@Composable
-private fun CreateVisitationPreview() {
-    CreateVisitationContent(
-        uiState = CreateVisitationUiState(
-            conditions = previewConditions,
-            selectedConditionId = 2
-        ),
-        onBack = {}, onConditionSelected = {}, onRetryConditions = {}
-    )
-}
-
-@Preview(showBackground = true)
-@Composable
-private fun CreateVisitationErrorPreview() {
-    CreateVisitationContent(
-        uiState = CreateVisitationUiState(conditionsError = AppError.NoConnection),
-        onBack = {}, onConditionSelected = {}, onRetryConditions = {}
-    )
 }

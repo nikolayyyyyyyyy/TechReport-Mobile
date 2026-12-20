@@ -1,8 +1,167 @@
 package com.example.techreport_mobile.ui.visitations
 
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.material3.Button
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.paging.LoadState
+import androidx.paging.compose.LazyPagingItems
+import androidx.paging.compose.collectAsLazyPagingItems
+import androidx.paging.compose.itemKey
+import com.example.techreport_mobile.R
+import com.example.techreport_mobile.data.model.Visitation
+import com.example.techreport_mobile.ui.common.ErrorWithRetry
+import com.example.techreport_mobile.ui.common.asString
+import com.example.techreport_mobile.ui.common.toAppError
 
 @Composable
-fun VisitationsScreen(){
+fun VisitationsScreen(viewModel: VisitationsViewModel = hiltViewModel()) {
+    val visitations = viewModel.visitations.collectAsLazyPagingItems()
 
+    VisitationsContent(visitations = visitations)
+}
+
+@Composable
+fun VisitationsContent(visitations: LazyPagingItems<Visitation>) {
+    val refreshState = visitations.loadState.refresh
+    val isEmpty = visitations.itemCount == 0
+
+    Column(
+        modifier = Modifier.fillMaxSize()
+            .safeDrawingPadding()
+            .padding(10.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp)
+    ) {
+        Text(
+            text = stringResource(R.string.visitations),
+            fontSize = 30.sp,
+            fontWeight = MaterialTheme.typography.bodyLarge.fontWeight,
+            modifier = Modifier.fillMaxWidth(),
+            textAlign = TextAlign.Center
+        )
+
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            Button(
+                onClick = {},
+                modifier = Modifier.weight(1f)
+            ) {
+                Text(stringResource(R.string.add_visitation))
+            }
+
+            Button(
+                onClick = {},
+                modifier = Modifier.weight(1f)
+            ) {
+                Text(stringResource(R.string.logout))
+            }
+        }
+
+        when {
+            refreshState is LoadState.Loading && isEmpty -> {
+                CenteredBox {
+                    CircularProgressIndicator()
+                }
+            }
+
+            refreshState is LoadState.Error && isEmpty -> {
+                CenteredBox {
+                    ErrorWithRetry(
+                        message = refreshState.error.toAppError().asString(),
+                        onRetry = visitations::retry
+                    )
+                }
+            }
+
+            refreshState is LoadState.NotLoading && isEmpty -> {
+                CenteredBox {
+                    Text(
+                        text = stringResource(R.string.visitations_empty),
+                        style = MaterialTheme.typography.bodyLarge
+                    )
+                }
+            }
+
+            else -> VisitationsList(visitations = visitations)
+        }
+    }
+}
+
+@Composable
+private fun VisitationsList(
+    visitations: LazyPagingItems<Visitation>
+) {
+    LazyColumn(
+        verticalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        items(
+            count = visitations.itemCount,
+            key = visitations.itemKey { it.id }
+        ) { index ->
+            val visitation = visitations[index]
+            if (visitation != null) {
+                VisitationCard(visitation = visitation)
+            }
+        }
+
+        when (val appendState = visitations.loadState.append) {
+            is LoadState.Loading -> item(key = "append_loading") {
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(16.dp),
+                    contentAlignment = Alignment.Center
+                ) {
+                    CircularProgressIndicator(modifier = Modifier.size(24.dp))
+                }
+            }
+
+            is LoadState.Error -> item(key = "append_error") {
+                ErrorWithRetry(
+                    message = appendState.error.toAppError().asString(),
+                    onRetry = visitations::retry,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(16.dp)
+                )
+            }
+
+            is LoadState.NotLoading -> Unit
+        }
+    }
+}
+
+@Composable
+private fun CenteredBox(
+    content: @Composable () -> Unit
+) {
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(16.dp),
+        contentAlignment = Alignment.Center
+    ) {
+        content()
+    }
 }

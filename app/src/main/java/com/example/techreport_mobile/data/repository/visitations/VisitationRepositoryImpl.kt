@@ -1,12 +1,17 @@
 package com.example.techreport_mobile.data.repository.visitations
 
 import android.util.Log
+import androidx.paging.Pager
+import androidx.paging.PagingConfig
+import androidx.paging.PagingData
 import com.example.techreport_mobile.data.api.VisitationApi
 import com.example.techreport_mobile.data.utils.toVisitation
 import com.example.techreport_mobile.data.model.AppError
+import com.example.techreport_mobile.data.model.Visitation
 import com.example.techreport_mobile.data.model.VisitationsPage
 import com.example.techreport_mobile.data.utils.parseError
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.flow.Flow
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.Json
 import java.io.IOException
@@ -17,7 +22,7 @@ class VisitationRepositoryImpl @Inject constructor(
     private val json: Json
 ) : VisitationRepository {
 
-    override suspend fun getVisitations(page: Int): VisitationsResult {
+    private suspend fun getVisitationsPage(page: Int): VisitationsResult {
         return try {
             val response = visitationApi.getVisitations(page)
 
@@ -43,22 +48,26 @@ class VisitationRepositoryImpl @Inject constructor(
                 )
             }
         } catch (e: CancellationException) {
-            // The coroutine was cancelled (e.g. the screen was closed). Let it stop.
             throw e
         } catch (e: IOException) {
-            // No internet, server not running, timeout, adb reverse not active...
             Log.e(TAG, "Network error (page $page)", e)
             VisitationsResult.Error(AppError.NoConnection)
         } catch (e: SerializationException) {
-            // The server answered with JSON that does not match the DTOs.
             Log.e(TAG, "Unexpected response format (page $page)", e)
             VisitationsResult.Error(AppError.Unexpected)
         } catch (e: Exception) {
-            // Anything else we did not foresee. Better an error message than a crash.
             Log.e(TAG, "Unexpected error (page $page)", e)
             VisitationsResult.Error(AppError.Unexpected)
         }
     }
+
+    override fun getVisitationsStream(): Flow<PagingData<Visitation>> = Pager(
+        config = PagingConfig(
+            pageSize = 5,
+            enablePlaceholders = false
+        ),
+        pagingSourceFactory = { VisitationPagingSource(loadPage = ::getVisitationsPage) }
+    ).flow
 
     private companion object {
         const val TAG = "VisitationRepository"

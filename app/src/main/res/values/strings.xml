@@ -7,4 +7,12 @@
     <string name="login">Вход</string>
     <string name="error_no_connection">Няма връзка със сървъра.</string>
     <string name="error_unexpected">Възникна неочаквана грешка.</string>
+    <string name="visitations">Посещения</string>
+    <string name="visitations_empty">Все още няма посещения.</string>
+    <string name="retry">Опитай пак</string>
+    <string name="add_visitation">Добави</string>
+    <string name="logout">Изход</string>
+    <string name="visitation_floor">Етаж: %1$s</string>
+    <string name="visitation_door">Врата: %1$s</string>
+    <string name="visitation_contact">Контакт: %1$s</string>
 </resources>

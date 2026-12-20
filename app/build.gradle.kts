@@ -40,6 +40,9 @@ android {
 }
 
 dependencies {
+    // Paging
+    implementation(libs.androidx.paging.runtime)
+    implementation(libs.androidx.paging.compose)
     implementation("androidx.navigation:navigation-compose:2.10.2")
 
     // Core / Lifecycle

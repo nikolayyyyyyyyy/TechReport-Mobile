@@ -41,6 +41,9 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.techreport_mobile.R
 import com.example.techreport_mobile.ui.common.asString
+import androidx.compose.ui.tooling.preview.Preview
+import com.example.techreport_mobile.data.model.AppError
+import com.example.techreport_mobile.ui.common.PreviewData
 
 @Composable
 fun CreateVisitationScreen(
@@ -65,6 +68,30 @@ fun CreateVisitationScreen(
         )
     }
 
+    CreateVisitationContent(
+        uiState = uiState,
+        onBack = onBack,
+        onCitySelected = viewModel::onCitySelected,
+        onPlaceSelected = viewModel::onPlaceSelected,
+        onConditionSelected = viewModel::onConditionSelected,
+        onDescriptionChange = viewModel::onDescriptionChange,
+        onRetry = viewModel::loadOptions,
+        onSaveClick = viewModel::onSaveClick
+    )
+}
+
+/** Only draws the form: no ViewModel, so it works in @Preview. */
+@Composable
+fun CreateVisitationContent(
+    uiState: CreateVisitationUiState,
+    onBack: () -> Unit,
+    onCitySelected: (Int) -> Unit,
+    onPlaceSelected: (Int) -> Unit,
+    onConditionSelected: (Int) -> Unit,
+    onDescriptionChange: (String) -> Unit,
+    onRetry: () -> Unit,
+    onSaveClick: () -> Unit
+) {
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -87,14 +114,14 @@ fun CreateVisitationScreen(
             label = stringResource(R.string.city_label),
             options = uiState.cities.map { it.id to it.name },
             selectedId = uiState.cityId,
-            onSelect = viewModel::onCitySelected
+            onSelect = onCitySelected
         )
 
         Select(
             label = stringResource(R.string.place_label),
             options = uiState.places.map { it.id to "${it.name}, ${it.street} ${it.number}" },
             selectedId = uiState.placeId,
-            onSelect = viewModel::onPlaceSelected,
+            onSelect = onPlaceSelected,
             enabled = uiState.cityId != null
         )
 
@@ -102,12 +129,12 @@ fun CreateVisitationScreen(
             label = stringResource(R.string.condition_label),
             options = uiState.conditions.map { it.id to it.conditionType },
             selectedId = uiState.conditionId,
-            onSelect = viewModel::onConditionSelected
+            onSelect = onConditionSelected
         )
 
         OutlinedTextField(
             value = uiState.description,
-            onValueChange = viewModel::onDescriptionChange,
+            onValueChange = onDescriptionChange,
             label = { Text(stringResource(R.string.description_label)) },
             minLines = 3,
             modifier = Modifier.fillMaxWidth()
@@ -128,12 +155,12 @@ fun CreateVisitationScreen(
             Text(text = error.asString(), color = MaterialTheme.colorScheme.error)
             // "Try again" only when the options did not load (not for save errors).
             if (uiState.cities.isEmpty() || uiState.conditions.isEmpty()) {
-                OutlinedButton(onClick = viewModel::loadOptions) { Text(stringResource(R.string.retry)) }
+                OutlinedButton(onClick = onRetry) { Text(stringResource(R.string.retry)) }
             }
         }
 
         Button(
-            onClick = viewModel::onSaveClick,
+            onClick = onSaveClick,
             enabled = uiState.canSave,
             modifier = Modifier.fillMaxWidth()
         ) {
@@ -185,4 +212,48 @@ private fun Select(
             }
         }
     }
+}
+
+@Preview(showBackground = true)
+@Composable
+private fun CreateVisitationEmptyPreview() {
+    CreateVisitationContent(
+        uiState = CreateVisitationUiState(
+            cities = PreviewData.cities,
+            conditions = PreviewData.conditions,
+            isLocating = true
+        ),
+        onBack = {}, onCitySelected = {}, onPlaceSelected = {}, onConditionSelected = {},
+        onDescriptionChange = {}, onRetry = {}, onSaveClick = {}
+    )
+}
+
+@Preview(showBackground = true)
+@Composable
+private fun CreateVisitationFilledPreview() {
+    CreateVisitationContent(
+        uiState = CreateVisitationUiState(
+            cities = PreviewData.cities,
+            places = PreviewData.places,
+            conditions = PreviewData.conditions,
+            cityId = 2,
+            placeId = 1,
+            conditionId = 2,
+            description = "Сменен рутер.",
+            latitude = 43.27064,
+            longitude = 26.92290
+        ),
+        onBack = {}, onCitySelected = {}, onPlaceSelected = {}, onConditionSelected = {},
+        onDescriptionChange = {}, onRetry = {}, onSaveClick = {}
+    )
+}
+
+@Preview(showBackground = true)
+@Composable
+private fun CreateVisitationErrorPreview() {
+    CreateVisitationContent(
+        uiState = CreateVisitationUiState(error = AppError.NoConnection),
+        onBack = {}, onCitySelected = {}, onPlaceSelected = {}, onConditionSelected = {},
+        onDescriptionChange = {}, onRetry = {}, onSaveClick = {}
+    )
 }

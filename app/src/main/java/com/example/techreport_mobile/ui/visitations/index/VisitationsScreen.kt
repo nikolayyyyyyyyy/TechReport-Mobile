@@ -35,6 +35,10 @@ import com.example.techreport_mobile.data.model.Visitation
 import com.example.techreport_mobile.ui.common.ErrorWithRetry
 import com.example.techreport_mobile.ui.common.asString
 import com.example.techreport_mobile.ui.common.toAppError
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.paging.PagingData
+import kotlinx.coroutines.flow.flowOf
+import com.example.techreport_mobile.ui.common.PreviewData
 
 @Composable
 fun VisitationsScreen(
@@ -210,4 +214,39 @@ private fun CenteredBox(
     ) {
         content()
     }
+}
+
+// PagingData.from() turns a normal list into paging data, only for previews and tests.
+
+@Preview(showBackground = true)
+@Composable
+private fun VisitationsContentPreview() {
+    VisitationsContent(
+        visitations = flowOf(PagingData.from(PreviewData.visitations)).collectAsLazyPagingItems(),
+        uiState = VisitationsUiState(),
+        onAddVisitationClick = {},
+        onLogoutClick = {}
+    )
+}
+
+@Preview(showBackground = true)
+@Composable
+private fun VisitationsContentEmptyPreview() {
+    VisitationsContent(
+        visitations = flowOf(PagingData.from(emptyList<Visitation>())).collectAsLazyPagingItems(),
+        uiState = VisitationsUiState(),
+        onAddVisitationClick = {},
+        onLogoutClick = {}
+    )
+}
+
+@Preview(showBackground = true)
+@Composable
+private fun VisitationsContentLoggingOutPreview() {
+    VisitationsContent(
+        visitations = flowOf(PagingData.from(PreviewData.visitations)).collectAsLazyPagingItems(),
+        uiState = VisitationsUiState(isLoggingOut = true),
+        onAddVisitationClick = {},
+        onLogoutClick = {}
+    )
 }

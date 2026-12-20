@@ -21,6 +21,8 @@ import com.example.techreport_mobile.R
 import com.example.techreport_mobile.data.model.Condition
 import com.example.techreport_mobile.data.model.Place
 import com.example.techreport_mobile.data.model.Visitation
+import androidx.compose.ui.tooling.preview.Preview
+import com.example.techreport_mobile.ui.common.PreviewData
 
 @Composable
 fun VisitationCard(
@@ -133,4 +135,22 @@ private fun ConditionBadge(condition: Condition) {
             modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
         )
     }
+}
+
+@Preview(showBackground = true)
+@Composable
+private fun VisitationCardPreview() {
+    VisitationCard(visitation = PreviewData.visitations[0])
+}
+
+@Preview(showBackground = true)
+@Composable
+private fun VisitationCardWithoutDescriptionPreview() {
+    VisitationCard(visitation = PreviewData.visitations[1])
+}
+
+@Preview(showBackground = true)
+@Composable
+private fun VisitationCardDeletedPlacePreview() {
+    VisitationCard(visitation = PreviewData.visitationWithDeletedPlace)
 }

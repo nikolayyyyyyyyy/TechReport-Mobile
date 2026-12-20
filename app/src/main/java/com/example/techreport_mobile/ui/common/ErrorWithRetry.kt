@@ -12,6 +12,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.example.techreport_mobile.R
+import androidx.compose.ui.tooling.preview.Preview
 
 /** Error text with a "Try again" button. Used both full screen and at the bottom of lists. */
 @Composable
@@ -34,4 +35,10 @@ fun ErrorWithRetry(
             Text(stringResource(R.string.retry))
         }
     }
+}
+
+@Preview(showBackground = true)
+@Composable
+private fun ErrorWithRetryPreview() {
+    ErrorWithRetry(message = "Няма връзка със сървъра.", onRetry = {})
 }

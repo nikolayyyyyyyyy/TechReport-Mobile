@@ -36,6 +36,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.techreport_mobile.R
 import com.example.techreport_mobile.ui.common.asString
+import com.example.techreport_mobile.data.model.AppError
 
 @Composable
 fun LoginScreen(
@@ -158,6 +159,46 @@ private fun LoginContentValidationPreview() {
             password = "abc",
             employeeNumberError = "Номерът трябва да е 10 символа.",
             passwordError = "Паролата трябва да е поне 8 символа."
+        ),
+        onEmployeeNumberChange = {},
+        onPasswordChange = {},
+        onTogglePasswordVisibility = {},
+        onLoginClick = {}
+    )
+}
+
+@Preview(showBackground = true)
+@Composable
+private fun LoginContentEmptyPreview() {
+    LoginContent(
+        uiState = LoginUiState(),
+        onEmployeeNumberChange = {},
+        onPasswordChange = {},
+        onTogglePasswordVisibility = {},
+        onLoginClick = {}
+    )
+}
+
+@Preview(showBackground = true)
+@Composable
+private fun LoginContentLoadingPreview() {
+    LoginContent(
+        uiState = LoginUiState(employeeNumber = "EMP-123456", password = "password", isLoading = true),
+        onEmployeeNumberChange = {},
+        onPasswordChange = {},
+        onTogglePasswordVisibility = {},
+        onLoginClick = {}
+    )
+}
+
+@Preview(showBackground = true)
+@Composable
+private fun LoginContentErrorPreview() {
+    LoginContent(
+        uiState = LoginUiState(
+            employeeNumber = "EMP-123456",
+            password = "wrongpass",
+            error = AppError.Server("Invalid credentials.")
         ),
         onEmployeeNumberChange = {},
         onPasswordChange = {},

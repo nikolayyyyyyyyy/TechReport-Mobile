@@ -1,4 +1,4 @@
-package com.example.techreport_mobile.data.remote
+package com.example.techreport_mobile.data.utils
 
 import com.example.techreport_mobile.data.dto.ErrorResponseDto
 import kotlinx.serialization.json.Json

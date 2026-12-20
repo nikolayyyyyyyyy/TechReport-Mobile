@@ -1,4 +1,4 @@
-package com.example.techreport_mobile.data.mapper
+package com.example.techreport_mobile.data.utils
 
 import com.example.techreport_mobile.data.dto.ConditionDto
 import com.example.techreport_mobile.data.dto.PlaceDto

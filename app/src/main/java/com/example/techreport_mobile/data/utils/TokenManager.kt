@@ -1,4 +1,4 @@
-package com.example.techreport_mobile.data.local
+package com.example.techreport_mobile.data.utils
 
 import javax.inject.Inject
 import javax.inject.Singleton

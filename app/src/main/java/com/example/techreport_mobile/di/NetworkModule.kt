@@ -2,7 +2,7 @@ package com.example.techreport_mobile.di
 
 import com.example.techreport_mobile.data.api.AuthApi
 import com.example.techreport_mobile.data.api.VisitationApi
-import com.example.techreport_mobile.data.local.TokenManager
+import com.example.techreport_mobile.data.utils.TokenManager
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn

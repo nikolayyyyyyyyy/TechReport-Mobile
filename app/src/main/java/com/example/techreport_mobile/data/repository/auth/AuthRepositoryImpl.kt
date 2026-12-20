@@ -3,9 +3,9 @@ package com.example.techreport_mobile.data.repository.auth
 import android.util.Log
 import com.example.techreport_mobile.data.api.AuthApi
 import com.example.techreport_mobile.data.dto.login.LoginRequestDto
-import com.example.techreport_mobile.data.local.TokenManager
+import com.example.techreport_mobile.data.utils.TokenManager
 import com.example.techreport_mobile.data.model.AppError
-import com.example.techreport_mobile.data.remote.parseError
+import com.example.techreport_mobile.data.utils.parseError
 import kotlinx.coroutines.CancellationException
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.Json

@@ -2,10 +2,10 @@ package com.example.techreport_mobile.data.repository.visitations
 
 import android.util.Log
 import com.example.techreport_mobile.data.api.VisitationApi
-import com.example.techreport_mobile.data.mapper.toVisitation
+import com.example.techreport_mobile.data.utils.toVisitation
 import com.example.techreport_mobile.data.model.AppError
 import com.example.techreport_mobile.data.model.VisitationsPage
-import com.example.techreport_mobile.data.remote.parseError
+import com.example.techreport_mobile.data.utils.parseError
 import kotlinx.coroutines.CancellationException
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.Json

@@ -7,15 +7,16 @@ import kotlinx.serialization.Serializable
 data class PlaceDto(
     val id: Int,
     val name: String,
-    val city: String,
     val street: String,
+    val number: String,
     @SerialName("postal_code")
     val postalCode: String,
-    val number: String,
     val contact: String,
-    val door: String?,
-    val floor: String?,
-    val description: String?,
+    val door: String? = null,
+    val floor: String? = null,
+    val description: String? = null,
+    // null when the place type / city was soft-deleted, missing when not loaded
     @SerialName("place_type")
-    val placeType: PlaceTypeDto
+    val placeType: PlaceTypeDto? = null,
+    val city: CityDto? = null
 )

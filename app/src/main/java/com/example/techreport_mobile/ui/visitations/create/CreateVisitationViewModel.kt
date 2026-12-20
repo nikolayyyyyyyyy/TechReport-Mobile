@@ -2,7 +2,6 @@ package com.example.techreport_mobile.ui.visitations.create
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.example.techreport_mobile.data.dto.StoreVisitationRequestDto
 import com.example.techreport_mobile.data.repository.condition.ConditionRepository
 import com.example.techreport_mobile.data.repository.condition.ConditionResult
 import com.example.techreport_mobile.data.repository.place.CityResult
@@ -98,14 +97,14 @@ class CreateVisitationViewModel @Inject constructor(
 
         _uiState.update { it.copy(isSaving = true, error = null) }
         viewModelScope.launch {
-            val request = StoreVisitationRequestDto(
+            val result = visitationRepository.createVisitation(
                 placeId = placeId,
                 conditionId = conditionId,
                 description = state.description.trim().ifBlank { null },
                 latitude = state.latitude,
                 longitude = state.longitude
             )
-            when (val result = visitationRepository.createVisitation(request)) {
+            when (result) {
                 is CreateVisitationResult.Success -> _saved.send(Unit)
                 is CreateVisitationResult.Error -> _uiState.update { it.copy(isSaving = false, error = result.error) }
             }

@@ -70,8 +70,22 @@ class VisitationRepositoryImpl @Inject constructor(
         pagingSourceFactory = { VisitationPagingSource(loadPage = ::getVisitationsPage) }
     ).flow
 
-    override suspend fun createVisitation(request: StoreVisitationRequestDto): CreateVisitationResult {
+    override suspend fun createVisitation(
+        placeId: Int,
+        conditionId: Int,
+        description: String?,
+        latitude: Double?,
+        longitude: Double?
+    ): CreateVisitationResult {
         return try {
+            // The DTO (the JSON shape for Laravel) is created here, inside the data layer.
+            val request = StoreVisitationRequestDto(
+                placeId = placeId,
+                conditionId = conditionId,
+                description = description,
+                latitude = latitude,
+                longitude = longitude
+            )
             val response = visitationApi.createVisitation(request)
 
             if (response.isSuccessful) {

@@ -5,4 +5,6 @@ interface AuthRepository{
         employeeNumber: String,
         password: String
     ) : LoginResult
+
+    suspend fun logout()
 }

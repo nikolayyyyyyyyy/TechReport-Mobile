@@ -11,4 +11,7 @@ interface AuthApi {
     suspend fun login(
         @Body request: LoginRequestDto
     ): Response<LoginResponseDto>
+
+    @POST("logout")
+    suspend fun logout(): Response<Unit>
 }

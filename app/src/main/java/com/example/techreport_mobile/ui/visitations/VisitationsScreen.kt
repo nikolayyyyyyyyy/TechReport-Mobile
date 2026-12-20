@@ -16,6 +16,10 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -34,14 +38,38 @@ import com.example.techreport_mobile.ui.common.asString
 import com.example.techreport_mobile.ui.common.toAppError
 
 @Composable
-fun VisitationsScreen(viewModel: VisitationsViewModel = hiltViewModel()) {
+fun VisitationsScreen(
+    onLoggedOut: () -> Unit,
+    onAddVisitationClick: () -> Unit = {},
+    viewModel: VisitationsViewModel = hiltViewModel()
+) {
     val visitations = viewModel.visitations.collectAsLazyPagingItems()
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
-    VisitationsContent(visitations = visitations)
+    val currentOnLoggedOut by rememberUpdatedState(onLoggedOut)
+    LaunchedEffect(Unit) {
+        viewModel.events.collect { event ->
+            when (event) {
+                LogoutEvent.Success -> currentOnLoggedOut()
+            }
+        }
+    }
+
+    VisitationsContent(
+        visitations = visitations,
+        uiState = uiState,
+        onAddVisitationClick = onAddVisitationClick,
+        onLogoutClick = viewModel::onLogoutClick
+    )
 }
 
 @Composable
-fun VisitationsContent(visitations: LazyPagingItems<Visitation>) {
+fun VisitationsContent(
+    visitations: LazyPagingItems<Visitation>,
+    uiState: VisitationsUiState,
+    onAddVisitationClick: () -> Unit,
+    onLogoutClick: () -> Unit
+) {
     val refreshState = visitations.loadState.refresh
     val isEmpty = visitations.itemCount == 0
 
@@ -64,17 +92,26 @@ fun VisitationsContent(visitations: LazyPagingItems<Visitation>) {
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             Button(
-                onClick = {},
+                onClick = onAddVisitationClick,
+                enabled = !uiState.isLoggingOut,
                 modifier = Modifier.weight(1f)
             ) {
                 Text(stringResource(R.string.add_visitation))
             }
 
             Button(
-                onClick = {},
+                onClick = onLogoutClick,
+                enabled = !uiState.isLoggingOut,
                 modifier = Modifier.weight(1f)
             ) {
-                Text(stringResource(R.string.logout))
+                if (uiState.isLoggingOut) {
+                    CircularProgressIndicator(
+                        modifier = Modifier.size(20.dp),
+                        strokeWidth = 2.dp
+                    )
+                } else {
+                    Text(stringResource(R.string.logout))
+                }
             }
         }
 

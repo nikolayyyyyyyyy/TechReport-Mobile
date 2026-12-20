@@ -26,7 +26,13 @@ fun AppNavHost(){
         }
 
         composable<VisitationsRoute>{
-            VisitationsScreen()
+            VisitationsScreen(
+                onLoggedOut = {
+                    navController.navigate(LoginRoute){
+                        popUpTo<VisitationsRoute>{inclusive = true}
+                    }
+                }
+            )
         }
     }
 }

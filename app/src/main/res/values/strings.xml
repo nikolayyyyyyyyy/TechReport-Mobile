@@ -16,4 +16,8 @@
     <string name="visitation_door">Врата: %1$s</string>
     <string name="visitation_contact">Контакт: %1$s</string>
     <string name="visitation_deleted_place">Изтрит обект</string>
+    <string name="create_visitation_title">Ново посещение</string>
+    <string name="back">Назад</string>
+    <string name="condition_label">Констатация</string>
+    <string name="condition_placeholder">Избери констатация</string>
 </resources>

@@ -1,4 +1,4 @@
-package com.example.techreport_mobile.ui.visitations
+package com.example.techreport_mobile.ui.visitations.index
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
@@ -40,7 +39,7 @@ import com.example.techreport_mobile.ui.common.toAppError
 @Composable
 fun VisitationsScreen(
     onLoggedOut: () -> Unit,
-    onAddVisitationClick: () -> Unit = {},
+    onAddVisitationClick: () -> Unit,
     viewModel: VisitationsViewModel = hiltViewModel()
 ) {
     val visitations = viewModel.visitations.collectAsLazyPagingItems()

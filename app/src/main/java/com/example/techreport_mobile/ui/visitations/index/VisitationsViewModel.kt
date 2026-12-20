@@ -1,4 +1,4 @@
-package com.example.techreport_mobile.ui.visitations
+package com.example.techreport_mobile.ui.visitations.index
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope

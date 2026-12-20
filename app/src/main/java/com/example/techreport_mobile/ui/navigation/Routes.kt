@@ -4,6 +4,7 @@ import kotlinx.serialization.Serializable
 
 @Serializable
 object LoginRoute
-
 @Serializable
 object VisitationsRoute
+@Serializable
+object CreateVisitationRoute

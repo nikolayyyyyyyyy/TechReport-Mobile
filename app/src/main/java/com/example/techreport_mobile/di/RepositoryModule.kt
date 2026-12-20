@@ -2,6 +2,8 @@ package com.example.techreport_mobile.di
 
 import com.example.techreport_mobile.data.repository.auth.AuthRepository
 import com.example.techreport_mobile.data.repository.auth.AuthRepositoryImpl
+import com.example.techreport_mobile.data.repository.condition.ConditionRepository
+import com.example.techreport_mobile.data.repository.condition.ConditionRepositoryImpl
 import com.example.techreport_mobile.data.repository.visitations.VisitationRepository
 import com.example.techreport_mobile.data.repository.visitations.VisitationRepositoryImpl
 import dagger.Binds
@@ -21,4 +23,8 @@ abstract class RepositoryModule {
     @Binds
     @Singleton
     abstract fun bindVisitationRepository(impl: VisitationRepositoryImpl): VisitationRepository
+
+    @Binds
+    @Singleton
+    abstract fun bindConditionRepository(impl: ConditionRepositoryImpl): ConditionRepository
 }

@@ -1,4 +1,4 @@
-package com.example.techreport_mobile.ui.visitations
+package com.example.techreport_mobile.ui.visitations.index
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column

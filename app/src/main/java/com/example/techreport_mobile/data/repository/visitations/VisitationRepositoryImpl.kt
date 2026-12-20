@@ -6,8 +6,6 @@ import androidx.paging.PagingConfig
 import androidx.paging.PagingData
 import com.example.techreport_mobile.data.api.VisitationApi
 import com.example.techreport_mobile.data.dto.StoreVisitationRequestDto
-import com.example.techreport_mobile.data.utils.ApiResult
-import com.example.techreport_mobile.data.utils.safeApiCall
 import com.example.techreport_mobile.data.utils.toVisitation
 import com.example.techreport_mobile.data.model.AppError
 import com.example.techreport_mobile.data.model.Visitation
@@ -72,8 +70,32 @@ class VisitationRepositoryImpl @Inject constructor(
         pagingSourceFactory = { VisitationPagingSource(loadPage = ::getVisitationsPage) }
     ).flow
 
-    override suspend fun createVisitation(request: StoreVisitationRequestDto): ApiResult<Unit> =
-        safeApiCall(json, TAG, { visitationApi.createVisitation(request) }) { }
+    override suspend fun createVisitation(request: StoreVisitationRequestDto): CreateVisitationResult {
+        return try {
+            val response = visitationApi.createVisitation(request)
+
+            if (response.isSuccessful) {
+                CreateVisitationResult.Success
+            } else {
+                Log.w(TAG, "Creating visitation failed with HTTP ${response.code()}")
+                CreateVisitationResult.Error(
+                    response.parseError(json)?.message?.let { AppError.Server(it) }
+                        ?: AppError.Unexpected
+                )
+            }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: IOException) {
+            Log.e(TAG, "Network error while creating visitation", e)
+            CreateVisitationResult.Error(AppError.NoConnection)
+        } catch (e: SerializationException) {
+            Log.e(TAG, "Unexpected response format while creating visitation", e)
+            CreateVisitationResult.Error(AppError.Unexpected)
+        } catch (e: Exception) {
+            Log.e(TAG, "Unexpected error while creating visitation", e)
+            CreateVisitationResult.Error(AppError.Unexpected)
+        }
+    }
 
     private companion object {
         const val TAG = "VisitationRepository"

@@ -5,9 +5,11 @@ import androidx.lifecycle.viewModelScope
 import com.example.techreport_mobile.data.dto.StoreVisitationRequestDto
 import com.example.techreport_mobile.data.repository.condition.ConditionRepository
 import com.example.techreport_mobile.data.repository.condition.ConditionResult
+import com.example.techreport_mobile.data.repository.place.CityResult
 import com.example.techreport_mobile.data.repository.place.PlaceRepository
+import com.example.techreport_mobile.data.repository.place.PlaceResult
+import com.example.techreport_mobile.data.repository.visitations.CreateVisitationResult
 import com.example.techreport_mobile.data.repository.visitations.VisitationRepository
-import com.example.techreport_mobile.data.utils.ApiResult
 import com.example.techreport_mobile.data.utils.LocationProvider
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.channels.Channel
@@ -43,8 +45,8 @@ class CreateVisitationViewModel @Inject constructor(
         _uiState.update { it.copy(error = null) }
         viewModelScope.launch {
             when (val result = placeRepository.getCities()) {
-                is ApiResult.Success -> _uiState.update { it.copy(cities = result.data) }
-                is ApiResult.Error -> _uiState.update { it.copy(error = result.error) }
+                is CityResult.Success -> _uiState.update { it.copy(cities = result.cities) }
+                is CityResult.Error -> _uiState.update { it.copy(error = result.error) }
             }
         }
         viewModelScope.launch {
@@ -60,8 +62,8 @@ class CreateVisitationViewModel @Inject constructor(
         _uiState.update { it.copy(cityId = cityId, placeId = null, places = emptyList()) }
         viewModelScope.launch {
             when (val result = placeRepository.getPlaces(cityId)) {
-                is ApiResult.Success -> _uiState.update { it.copy(places = result.data) }
-                is ApiResult.Error -> _uiState.update { it.copy(error = result.error) }
+                is PlaceResult.Success -> _uiState.update { it.copy(places = result.places) }
+                is PlaceResult.Error -> _uiState.update { it.copy(error = result.error) }
             }
         }
     }
@@ -104,8 +106,8 @@ class CreateVisitationViewModel @Inject constructor(
                 longitude = state.longitude
             )
             when (val result = visitationRepository.createVisitation(request)) {
-                is ApiResult.Success -> _saved.send(Unit)
-                is ApiResult.Error -> _uiState.update { it.copy(isSaving = false, error = result.error) }
+                is CreateVisitationResult.Success -> _saved.send(Unit)
+                is CreateVisitationResult.Error -> _uiState.update { it.copy(isSaving = false, error = result.error) }
             }
         }
     }

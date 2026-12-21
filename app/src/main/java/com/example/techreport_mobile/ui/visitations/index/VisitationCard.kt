@@ -92,7 +92,9 @@ fun VisitationCard(
 
 @Composable
 private fun PlaceDetails(place: Place) {
-    val cityPart = place.city?.let { "${place.postalCode} ${it.name}" } ?: place.postalCode
+    val cityPart = place.city?.let {
+        "${place.postalCode} ${it.name}, ${stringResource(R.string.region_format, it.region)}"
+    } ?: place.postalCode
     Text(
         text = "${place.street} ${place.number}, $cityPart",
         style = MaterialTheme.typography.bodyMedium

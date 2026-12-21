@@ -110,7 +110,7 @@ fun CreateVisitationContent(
 
         Select(
             label = stringResource(R.string.city_label),
-            options = uiState.cities.map { it.id to it.name },
+            options = uiState.cities.map { it.id to stringResource(R.string.city_with_region, it.name, it.region) },
             selectedId = uiState.cityId,
             onSelect = onCitySelected
         )

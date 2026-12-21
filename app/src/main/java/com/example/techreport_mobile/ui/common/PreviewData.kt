@@ -6,7 +6,6 @@ import com.example.techreport_mobile.data.model.Place
 import com.example.techreport_mobile.data.model.PlaceType
 import com.example.techreport_mobile.data.model.Visitation
 
-/** Fake data used only by @Preview functions. */
 internal object PreviewData {
     val cities = listOf(
         City(id = 1, name = "София", region = "София-град"),
@@ -62,7 +61,6 @@ internal object PreviewData {
         )
     )
 
-    /** A visitation whose place was deleted on the server. */
     val visitationWithDeletedPlace = Visitation(
         id = 3,
         description = "Обектът вече не съществува.",

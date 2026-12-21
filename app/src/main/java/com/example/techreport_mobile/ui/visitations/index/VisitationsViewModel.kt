@@ -24,16 +24,13 @@ class VisitationsViewModel @Inject constructor(
     private val authRepository: AuthRepository
 ) : ViewModel() {
 
-    // The list: Paging takes care of it.
     val visitations: Flow<PagingData<Visitation>> = visitationRepository
         .getVisitationsStream()
         .cachedIn(viewModelScope)
 
-    // Everything else on the screen.
     private val _uiState = MutableStateFlow(VisitationsUiState())
     val uiState: StateFlow<VisitationsUiState> = _uiState.asStateFlow()
 
-    // One-time events (navigation).
     private val _events = Channel<LogoutEvent>()
     val events = _events.receiveAsFlow()
 
@@ -44,7 +41,6 @@ class VisitationsViewModel @Inject constructor(
 
         viewModelScope.launch {
             authRepository.logout()
-            // isLoggingOut stays true: we are leaving the screen anyway.
             _events.send(LogoutEvent.Success)
         }
     }

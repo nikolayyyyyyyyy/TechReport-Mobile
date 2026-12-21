@@ -51,7 +51,6 @@ fun AppNavHost(){
             CreateVisitationScreen(
                 onBack = { navController.popBackStack() },
                 onSaved = {
-                    // Tell the list to refresh, then go back to it.
                     navController.previousBackStackEntry?.savedStateHandle?.set(VISITATION_CREATED, true)
                     navController.popBackStack()
                 }

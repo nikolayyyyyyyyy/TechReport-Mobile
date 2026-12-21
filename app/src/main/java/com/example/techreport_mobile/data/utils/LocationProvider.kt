@@ -13,8 +13,8 @@ import kotlinx.coroutines.withTimeoutOrNull
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlin.coroutines.resume
+import kotlin.time.Duration.Companion.milliseconds
 
-/** Current GPS position, or null (no permission, GPS off, no signal in 15 s). */
 @Singleton
 class LocationProvider @Inject constructor(
     @ApplicationContext private val context: Context
@@ -29,7 +29,7 @@ class LocationProvider @Inject constructor(
         }
 
         return try {
-            withTimeoutOrNull(15_000) {
+            withTimeoutOrNull(15_000.milliseconds) {
                 suspendCancellableCoroutine { continuation ->
                     LocationManagerCompat.getCurrentLocation(
                         manager, provider, null as CancellationSignal?, ContextCompat.getMainExecutor(context)

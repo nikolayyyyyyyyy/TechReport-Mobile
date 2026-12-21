@@ -50,7 +50,6 @@ fun VisitationsScreen(
 ) {
     val visitations = viewModel.visitations.collectAsLazyPagingItems()
 
-    // Back from "Ново посещение" after saving: reload, the new one is on top.
     LaunchedEffect(visitationCreated) {
         if (visitationCreated) {
             visitations.refresh()

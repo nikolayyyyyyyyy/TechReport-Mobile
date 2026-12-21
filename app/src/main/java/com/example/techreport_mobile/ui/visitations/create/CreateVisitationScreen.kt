@@ -57,7 +57,6 @@ fun CreateVisitationScreen(
         viewModel.saved.collect { onSaved() }
     }
 
-    // Ask for location when the screen opens. Without permission we just save without GPS.
     val permissionLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestMultiplePermissions()
     ) { result -> viewModel.onLocationPermissionResult(result.values.any { it }) }
@@ -80,7 +79,6 @@ fun CreateVisitationScreen(
     )
 }
 
-/** Only draws the form: no ViewModel, so it works in @Preview. */
 @Composable
 fun CreateVisitationContent(
     uiState: CreateVisitationUiState,
@@ -173,7 +171,6 @@ fun CreateVisitationContent(
     }
 }
 
-/** Material 3 "select": a read-only field that opens a menu. Options are (id, text). */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun Select(

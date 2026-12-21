@@ -36,7 +36,6 @@ fun VisitationCard(
             modifier = Modifier.padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(6.dp)
         ) {
-            // Header: place name + condition
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -58,7 +57,6 @@ fun VisitationCard(
                             )
                         }
                     } else {
-                        // The place was deleted on the server.
                         Text(
                             text = stringResource(R.string.visitation_deleted_place),
                             style = MaterialTheme.typography.titleMedium,
@@ -94,7 +92,6 @@ fun VisitationCard(
 
 @Composable
 private fun PlaceDetails(place: Place) {
-    // "ул. Васил Левски 14, 9700 Шумен" (city part only if the city exists)
     val cityPart = place.city?.let { "${place.postalCode} ${it.name}" } ?: place.postalCode
     Text(
         text = "${place.street} ${place.number}, $cityPart",

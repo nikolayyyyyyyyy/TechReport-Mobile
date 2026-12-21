@@ -14,7 +14,6 @@ import androidx.compose.ui.unit.dp
 import com.example.techreport_mobile.R
 import androidx.compose.ui.tooling.preview.Preview
 
-/** Error text with a "Try again" button. Used both full screen and at the bottom of lists. */
 @Composable
 fun ErrorWithRetry(
     message: String,

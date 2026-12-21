@@ -1,6 +1,7 @@
 package com.example.techreport_mobile.di
 
 import com.example.techreport_mobile.data.api.AuthApi
+import com.example.techreport_mobile.data.api.CityApi
 import com.example.techreport_mobile.data.api.PlaceApi
 import com.example.techreport_mobile.data.api.ConditionApi
 import com.example.techreport_mobile.data.api.VisitationApi
@@ -83,5 +84,11 @@ object NetworkModule {
     @Singleton
     fun providesPlaceApi(retrofit: Retrofit): PlaceApi {
         return retrofit.create(PlaceApi::class.java)
+    }
+
+    @Provides
+    @Singleton
+    fun providesCityApi(retrofit: Retrofit): CityApi {
+        return retrofit.create(CityApi::class.java)
     }
 }

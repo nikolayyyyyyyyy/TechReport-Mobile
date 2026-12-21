@@ -1,4 +1,4 @@
-package com.example.techreport_mobile.data.repository.place
+package com.example.techreport_mobile.data.repository.city
 
 import com.example.techreport_mobile.data.model.AppError
 import com.example.techreport_mobile.data.model.City

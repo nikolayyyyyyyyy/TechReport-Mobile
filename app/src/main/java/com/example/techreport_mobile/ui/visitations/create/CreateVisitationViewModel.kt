@@ -2,9 +2,10 @@ package com.example.techreport_mobile.ui.visitations.create
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.techreport_mobile.data.repository.city.CityRepository
+import com.example.techreport_mobile.data.repository.city.CityResult
 import com.example.techreport_mobile.data.repository.condition.ConditionRepository
 import com.example.techreport_mobile.data.repository.condition.ConditionResult
-import com.example.techreport_mobile.data.repository.place.CityResult
 import com.example.techreport_mobile.data.repository.place.PlaceRepository
 import com.example.techreport_mobile.data.repository.place.PlaceResult
 import com.example.techreport_mobile.data.repository.visitations.CreateVisitationResult
@@ -22,6 +23,7 @@ import javax.inject.Inject
 
 @HiltViewModel
 class CreateVisitationViewModel @Inject constructor(
+    private val cityRepository: CityRepository,
     private val conditionRepository: ConditionRepository,
     private val placeRepository: PlaceRepository,
     private val visitationRepository: VisitationRepository,
@@ -43,7 +45,7 @@ class CreateVisitationViewModel @Inject constructor(
     fun loadOptions() {
         _uiState.update { it.copy(error = null) }
         viewModelScope.launch {
-            when (val result = placeRepository.getCities()) {
+            when (val result = cityRepository.getCities()) {
                 is CityResult.Success -> _uiState.update { it.copy(cities = result.cities) }
                 is CityResult.Error -> _uiState.update { it.copy(error = result.error) }
             }

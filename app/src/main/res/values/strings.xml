@@ -19,7 +19,6 @@
     <string name="create_visitation_title">Ново посещение</string>
     <string name="back">Назад</string>
     <string name="condition_label">Констатация</string>
-    <string name="condition_placeholder">Избери констатация</string>
     <string name="city_label">Град</string>
     <string name="place_label">Обект</string>
     <string name="description_label">Забележка</string>

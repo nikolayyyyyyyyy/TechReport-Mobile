@@ -15,7 +15,6 @@ data class PlaceDto(
     val door: String? = null,
     val floor: String? = null,
     val description: String? = null,
-    // null when the place type / city was soft-deleted, missing when not loaded
     @SerialName("place_type")
     val placeType: PlaceTypeDto? = null,
     val city: CityDto? = null

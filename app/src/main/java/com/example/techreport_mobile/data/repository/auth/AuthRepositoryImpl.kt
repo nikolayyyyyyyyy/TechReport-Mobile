@@ -73,19 +73,15 @@ class AuthRepositoryImpl @Inject constructor(
 
     override suspend fun logout() {
         try {
-            // The request needs the token (added by the interceptor), so we clear it only afterwards.
             val response = api.logout()
             if (!response.isSuccessful) {
-                // 401 = token already invalid on the server. The user is logged out either way.
                 Log.w(TAG, "Logout failed with HTTP ${response.code()}")
             }
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
-            // No connection or anything else: still log out locally.
             Log.e(TAG, "Logout request failed", e)
         } finally {
-            // Always: the user asked to log out, so the token must be gone from the device.
             tokenManager.clearToken()
         }
     }

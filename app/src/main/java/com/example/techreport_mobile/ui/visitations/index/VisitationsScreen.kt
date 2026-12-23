@@ -215,8 +215,6 @@ private fun CenteredBox(
     }
 }
 
-// PagingData.from() turns a normal list into paging data, only for previews and tests.
-
 @Preview(showBackground = true)
 @Composable
 private fun VisitationsContentPreview() {

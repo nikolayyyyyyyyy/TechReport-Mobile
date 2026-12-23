@@ -6,12 +6,10 @@ import com.example.techreport_mobile.data.model.Condition
 import com.example.techreport_mobile.data.model.Place
 
 data class CreateVisitationUiState(
-    // Options for the selects
     val cities: List<City> = emptyList(),
     val places: List<Place> = emptyList(),
     val conditions: List<Condition> = emptyList(),
 
-    // The form
     val cityId: Int? = null,
     val placeId: Int? = null,
     val conditionId: Int? = null,

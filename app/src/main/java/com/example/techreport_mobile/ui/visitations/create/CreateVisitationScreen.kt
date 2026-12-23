@@ -151,7 +151,6 @@ fun CreateVisitationContent(
 
         uiState.error?.let { error ->
             Text(text = error.asString(), color = MaterialTheme.colorScheme.error)
-            // "Try again" only when the options did not load (not for save errors).
             if (uiState.cities.isEmpty() || uiState.conditions.isEmpty()) {
                 OutlinedButton(onClick = onRetry) { Text(stringResource(R.string.retry)) }
             }

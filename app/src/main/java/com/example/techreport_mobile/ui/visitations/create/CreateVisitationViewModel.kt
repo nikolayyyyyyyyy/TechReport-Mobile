@@ -33,7 +33,6 @@ class CreateVisitationViewModel @Inject constructor(
     private val _uiState = MutableStateFlow(CreateVisitationUiState())
     val uiState: StateFlow<CreateVisitationUiState> = _uiState.asStateFlow()
 
-    /** One-time event: saved -> go back. */
     private val _saved = Channel<Unit>()
     val saved = _saved.receiveAsFlow()
 
@@ -41,7 +40,6 @@ class CreateVisitationViewModel @Inject constructor(
         loadOptions()
     }
 
-    /** Cities and conditions for the selects. Also used by "Try again". */
     fun loadOptions() {
         _uiState.update { it.copy(error = null) }
         viewModelScope.launch {
@@ -59,7 +57,6 @@ class CreateVisitationViewModel @Inject constructor(
     }
 
     fun onCitySelected(cityId: Int) {
-        // New city -> the old place is no longer valid.
         _uiState.update { it.copy(cityId = cityId, placeId = null, places = emptyList()) }
         viewModelScope.launch {
             when (val result = placeRepository.getPlaces(cityId)) {
@@ -75,7 +72,6 @@ class CreateVisitationViewModel @Inject constructor(
 
     fun onDescriptionChange(value: String) = _uiState.update { it.copy(description = value.take(255)) }
 
-    /** Called by the screen after asking for the location permission. */
     fun onLocationPermissionResult(granted: Boolean) {
         if (!granted) return
         _uiState.update { it.copy(isLocating = true) }

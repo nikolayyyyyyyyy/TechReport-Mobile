@@ -78,7 +78,6 @@ class VisitationRepositoryImpl @Inject constructor(
         longitude: Double?
     ): CreateVisitationResult {
         return try {
-            // The DTO (the JSON shape for Laravel) is created here, inside the data layer.
             val request = StoreVisitationRequestDto(
                 placeId = placeId,
                 conditionId = conditionId,
